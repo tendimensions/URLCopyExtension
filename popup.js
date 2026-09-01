@@ -4,38 +4,84 @@ function getCleanUrl(fullUrl) {
   return url.origin + url.pathname;
 }
 
-async function init() {
-  const urlDisplay = document.getElementById("url-display");
-  const copyBtn = document.getElementById("copy-btn");
-  const status = document.getElementById("status");
+function getFirstParamUrl(fullUrl) {
+  const url = new URL(fullUrl);
+  const first = url.search.replace(/^\?/, "").split("&")[0];
+  if (!first) return null;
+  return url.origin + url.pathname + "?" + first;
+}
 
-  // Get the active tab's URL
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-
-  if (!tab?.url) {
-    urlDisplay.textContent = "No URL available";
-    copyBtn.disabled = true;
-    return;
-  }
-
-  let cleanUrl;
-  try {
-    cleanUrl = getCleanUrl(tab.url);
-  } catch {
-    urlDisplay.textContent = tab.url;
-    cleanUrl = tab.url;
-  }
-
-  urlDisplay.textContent = cleanUrl;
-
-  copyBtn.addEventListener("click", async () => {
+function wireCopy(btn, getValue, status) {
+  btn.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(cleanUrl);
+      await navigator.clipboard.writeText(getValue());
       status.textContent = "Copied!";
       status.className = "";
       setTimeout(() => { status.textContent = ""; }, 2000);
     } catch {
       status.textContent = "Failed to copy.";
+      status.className = "error";
+    }
+  });
+}
+
+async function init() {
+  const status = document.getElementById("status");
+  const displays = {
+    clean: document.getElementById("url-clean"),
+    param: document.getElementById("url-param"),
+    full: document.getElementById("url-full")
+  };
+  const copyBtns = {
+    clean: document.getElementById("copy-clean"),
+    param: document.getElementById("copy-param"),
+    full: document.getElementById("copy-full")
+  };
+  const reloadBtn = document.getElementById("reload-clean");
+
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+  if (!tab?.url) {
+    displays.clean.textContent = "No URL available";
+    displays.param.textContent = "";
+    displays.full.textContent = "";
+    Object.values(copyBtns).forEach((b) => { b.disabled = true; });
+    reloadBtn.disabled = true;
+    return;
+  }
+
+  const fullUrl = tab.url;
+  let cleanUrl;
+  let paramUrl;
+  try {
+    cleanUrl = getCleanUrl(fullUrl);
+    paramUrl = getFirstParamUrl(fullUrl);
+  } catch {
+    cleanUrl = fullUrl;
+    paramUrl = null;
+  }
+
+  displays.clean.textContent = cleanUrl;
+  displays.full.textContent = fullUrl;
+
+  if (paramUrl) {
+    displays.param.textContent = paramUrl;
+  } else {
+    displays.param.textContent = "No query parameters";
+    displays.param.classList.add("empty");
+    copyBtns.param.disabled = true;
+  }
+
+  wireCopy(copyBtns.clean, () => cleanUrl, status);
+  wireCopy(copyBtns.full, () => fullUrl, status);
+  if (paramUrl) wireCopy(copyBtns.param, () => paramUrl, status);
+
+  reloadBtn.addEventListener("click", async () => {
+    try {
+      await chrome.tabs.update(tab.id, { url: cleanUrl });
+      window.close();
+    } catch {
+      status.textContent = "Failed to reload.";
       status.className = "error";
     }
   });

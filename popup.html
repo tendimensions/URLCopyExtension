@@ -8,8 +8,35 @@
 </head>
 <body>
   <div id="container">
-    <p id="url-display"></p>
-    <button id="copy-btn">Copy Clean URL</button>
+    <div class="row" id="row-clean">
+      <div class="row-head">
+        <span class="label">Clean URL</span>
+        <button class="icon-btn" id="reload-clean" title="Reload page with the clean URL" aria-label="Reload page with the clean URL">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z" />
+          </svg>
+        </button>
+      </div>
+      <p class="url-display" id="url-clean"></p>
+      <button class="copy-btn" id="copy-clean">Copy</button>
+    </div>
+
+    <div class="row" id="row-param">
+      <div class="row-head">
+        <span class="label">First parameter only</span>
+      </div>
+      <p class="url-display" id="url-param"></p>
+      <button class="copy-btn" id="copy-param">Copy</button>
+    </div>
+
+    <div class="row" id="row-full">
+      <div class="row-head">
+        <span class="label">Full URL</span>
+      </div>
+      <p class="url-display" id="url-full"></p>
+      <button class="copy-btn" id="copy-full">Copy</button>
+    </div>
+
     <p id="status"></p>
   </div>
   <script src="popup.js"></script>

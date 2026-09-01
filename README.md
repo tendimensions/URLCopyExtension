@@ -1,19 +1,21 @@
 # Clean URL Copy
 
-A lightweight browser extension (Manifest V3) that copies the current page URL to your clipboard **without** the query string or fragment — everything up to (but not including) the `?`.
+A lightweight browser extension (Manifest V3) that copies the current page URL to your clipboard in three forms: fully cleaned, first query parameter only, or exactly as it is.
 
 ## Example
 
-| Full URL | Copied URL |
+Given `https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s&list=PL123#frag`:
+
+| Mode | Copied URL |
 |---|---|
-| `https://example.com/results?q=foo&page=2` | `https://example.com/results` |
-| `https://shop.com/item/42?ref=email#reviews` | `https://shop.com/item/42` |
-| `https://example.com/about` | `https://example.com/about` |
+| Clean URL | `https://www.youtube.com/watch` |
+| First parameter only | `https://www.youtube.com/watch?v=dQw4w9WgXcQ` |
+| Full URL | `https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s&list=PL123#frag` |
 
 ## Features
 
-- One-click copy via the toolbar popup
-- Previews the clean URL before you copy
+- Three copy modes, each previewed in the popup before you copy
+- Reload icon next to the clean URL to reload the tab with the query string stripped
 - Visual confirmation ("Copied!") after copying
 - No background service worker — zero idle resource use
 - No data leaves your browser
@@ -44,7 +46,7 @@ URLCopyExtension/
 ├── manifest.json        # Extension manifest (MV3)
 ├── popup.html           # Toolbar popup UI
 ├── popup.css            # Popup styles
-├── popup.js             # Popup logic — reads URL, strips query, copies
+├── popup.js             # Popup logic - builds the URL variants, copies, reloads
 ├── generate-icons.js    # Node script to regenerate placeholder icons
 ├── icons/
 │   ├── icon16.png
@@ -62,9 +64,16 @@ function getCleanUrl(fullUrl) {
   const url = new URL(fullUrl);
   return url.origin + url.pathname;
 }
+
+function getFirstParamUrl(fullUrl) {
+  const url = new URL(fullUrl);
+  const first = url.search.replace(/^\?/, "").split("&")[0];
+  if (!first) return null;
+  return url.origin + url.pathname + "?" + first;
+}
 ```
 
-`url.origin` gives `https://example.com` and `url.pathname` gives `/results`, so the query string (`?…`) and fragment (`#…`) are naturally excluded.
+`url.origin` gives `https://example.com` and `url.pathname` gives `/results`, so the query string (`?…`) and fragment (`#…`) are naturally excluded. The first-parameter mode adds back only the leading `key=value` pair, which is what keeps a YouTube `?v=` link working. When the page has no query string that mode is disabled.
 
 ## Permissions
 
