@@ -4,6 +4,11 @@ function getCleanUrl(fullUrl) {
   return url.origin + url.pathname;
 }
 
+function getRootUrl(fullUrl) {
+  const url = new URL(fullUrl);
+  return url.origin + "/";
+}
+
 function getFirstParamUrl(fullUrl) {
   const url = new URL(fullUrl);
   const first = url.search.replace(/^\?/, "").split("&")[0];
@@ -38,6 +43,7 @@ async function init() {
     full: document.getElementById("copy-full")
   };
   const reloadBtn = document.getElementById("reload-clean");
+  const reloadRootBtn = document.getElementById("reload-root");
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
@@ -47,18 +53,22 @@ async function init() {
     displays.full.textContent = "";
     Object.values(copyBtns).forEach((b) => { b.disabled = true; });
     reloadBtn.disabled = true;
+    reloadRootBtn.disabled = true;
     return;
   }
 
   const fullUrl = tab.url;
   let cleanUrl;
   let paramUrl;
+  let rootUrl;
   try {
     cleanUrl = getCleanUrl(fullUrl);
     paramUrl = getFirstParamUrl(fullUrl);
+    rootUrl = getRootUrl(fullUrl);
   } catch {
     cleanUrl = fullUrl;
     paramUrl = null;
+    rootUrl = fullUrl;
   }
 
   displays.clean.textContent = cleanUrl;
@@ -79,6 +89,16 @@ async function init() {
   reloadBtn.addEventListener("click", async () => {
     try {
       await chrome.tabs.update(tab.id, { url: cleanUrl });
+      window.close();
+    } catch {
+      status.textContent = "Failed to reload.";
+      status.className = "error";
+    }
+  });
+
+  reloadRootBtn.addEventListener("click", async () => {
+    try {
+      await chrome.tabs.update(tab.id, { url: rootUrl });
       window.close();
     } catch {
       status.textContent = "Failed to reload.";
