@@ -3,3 +3,4 @@ dist/
 key.pem
 *.pem
 *.crx
+.amo-upload-uuid

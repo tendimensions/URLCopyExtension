@@ -37,7 +37,20 @@ Given `https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s&list=PL123#frag`:
 1. Navigate to `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on** and select `manifest.json` from this folder.
 
-> **Note:** Firefox temporary add-ons are removed on browser restart. For a permanent install, sign the extension via [addons.mozilla.org](https://addons.mozilla.org/developers/).
+> **Note:** Firefox temporary add-ons are removed on browser restart.
+
+### Permanent install (signed, unlisted)
+
+Release Firefox only installs Mozilla-signed extensions. Signing as "unlisted" does not publish anything on addons.mozilla.org.
+
+1. Sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/) and generate API credentials (JWT issuer and secret).
+2. Run `npm install`, then sign:
+   ```bash
+   WEB_EXT_API_KEY=<issuer> WEB_EXT_API_SECRET=<secret> npm run sign:firefox
+   ```
+3. Open the signed `.xpi` from `dist/firefox/` in Firefox (File > Open File, or drag it onto a window) and accept the install prompt.
+
+Bump `version` in `manifest.json` before each re-sign; AMO rejects a version it has already signed. Firefox ignores the Chrome `update_url`, so updates are installed by opening the new `.xpi`.
 
 ## Project Structure
 
