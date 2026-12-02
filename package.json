@@ -6,8 +6,8 @@
   "scripts": {
     "keygen": "node scripts/keygen.js",
     "build": "node scripts/build.js",
-    "lint:firefox": "web-ext lint --source-dir . --ignore-files \"scripts/**\" \"*.js\" \"!popup.js\" \"*.md\" \"package*.json\" \"node_modules/**\" \"icons/logo_source.png\" \"scripts\"",
-    "sign:firefox": "web-ext sign --channel=unlisted --source-dir . --artifacts-dir dist/firefox --ignore-files \"scripts/**\" \"*.js\" \"!popup.js\" \"*.md\" \"package*.json\" \"node_modules/**\" \"icons/logo_source.png\" \"scripts\""
+    "lint:firefox": "web-ext lint --source-dir . --ignore-files \"scripts/**\" \"*.js\" \"*.cjs\" \"!popup.js\" \"*.md\" \"LICENSE\" \"docs/**\" \"package*.json\" \"node_modules/**\" \"icons/logo_source.png\" \"scripts\"",
+    "sign:firefox": "web-ext sign --channel=unlisted --source-dir . --artifacts-dir dist/firefox --ignore-files \"scripts/**\" \"*.js\" \"*.cjs\" \"!popup.js\" \"*.md\" \"LICENSE\" \"docs/**\" \"package*.json\" \"node_modules/**\" \"icons/logo_source.png\" \"scripts\""
   },
   "devDependencies": {
     "crx3": "1.1.3",

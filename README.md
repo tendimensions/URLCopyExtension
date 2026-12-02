@@ -2,6 +2,8 @@
 
 A lightweight browser extension (Manifest V3) that copies the current page URL to your clipboard in three forms: fully cleaned, first query parameter only, or exactly as it is.
 
+![Clean URL Copy popup showing the clean, first-parameter and full URL for a news article link](docs/screenshot.png)
+
 ## Example
 
 Given `https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s&list=PL123#frag`:
@@ -17,20 +19,18 @@ Given `https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s&list=PL123#frag`:
 - Three copy modes, each previewed in the popup before you copy
 - Reload icon next to the clean URL to reload the tab with the query string stripped
 - Visual confirmation ("Copied!") after copying
-- No background service worker — zero idle resource use
+- No background service worker, so zero idle resource use
 - No data leaves your browser
 
 ## Installation (Chrome / Edge / Brave)
 
 1. Clone or download this repository.
-2. Generate the icons (first time only):
-   ```bash
-   node generate-icons.js
-   ```
-3. Open your browser and navigate to `chrome://extensions` (or `edge://extensions`).
-4. Enable **Developer mode** (toggle in the top-right corner).
-5. Click **Load unpacked** and select the root folder of this repository.
-6. The extension icon appears in your toolbar. Click it to copy the clean URL.
+2. Open your browser and navigate to `chrome://extensions` (or `edge://extensions`).
+3. Enable **Developer mode** (toggle in the top-right corner).
+4. Click **Load unpacked** and select the root folder of this repository.
+5. The extension icon appears in your toolbar. Click it to open the popup.
+
+To run it without developer mode, package it as a signed CRX and force-install it by policy. See [PACKAGING.md](PACKAGING.md), including the section on forking with your own signing key and update host.
 
 ## Installation (Firefox)
 
@@ -60,13 +60,14 @@ URLCopyExtension/
 ├── popup.html           # Toolbar popup UI
 ├── popup.css            # Popup styles
 ├── popup.js             # Popup logic - builds the URL variants, copies, reloads
-├── generate-icons.js    # Node script to regenerate placeholder icons
-├── icons/
-│   ├── icon16.png
-│   ├── icon48.png
-│   └── icon128.png
-└── README.md
+├── icons/               # Toolbar icons, plus logo_source.png they are made from
+├── resize-icons.cjs     # Regenerates icon16/48/128.png from logo_source.png
+├── scripts/             # keygen and CRX build (see PACKAGING.md)
+├── package.json         # Dev tooling only: build, Firefox lint and signing
+└── docs/                # README assets
 ```
+
+Only `manifest.json`, the three `popup.*` files and the sized icons ship in the extension.
 
 ## How It Works
 
@@ -97,10 +98,10 @@ function getFirstParamUrl(fullUrl) {
 
 ## Customization
 
-- **Icons:** Replace the files in `icons/` with your own 16×16, 48×48, and 128×128 PNG artwork.
+- **Icons:** Replace `icons/logo_source.png` with your own square PNG and run `node resize-icons.cjs`.
 - **Keep the fragment (`#…`) too?** Change `getCleanUrl` to `return url.origin + url.pathname + url.hash;`.
 - **Include the query string selectively?** Manipulate `url.searchParams` in `popup.js` before building the output string.
 
 ## License
 
-MIT
+[MIT](LICENSE)
